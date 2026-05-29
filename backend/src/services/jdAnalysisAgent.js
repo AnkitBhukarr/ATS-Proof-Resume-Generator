@@ -1,39 +1,32 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+﻿const { GoogleGenerativeAI } = require("@google/generative-ai");
+
+const client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 async function analyzeJD(jdText) {
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-
-  const prompt = `You are an expert ATS analyst.
-
-Analyze this job description and extract the most important keywords a resume must contain to pass ATS screening.
-
-Return ONLY a valid JSON object, no markdown, no explanation:
-{
-  "keywords": ["keyword1", "keyword2"],
-  "requiredSkills": ["skill1", "skill2"],
-  "niceToHaveSkills": ["skill3"],
-  "experienceLevel": "junior|mid|senior",
-  "jobTitle": "detected job title"
-}
-
-Rules:
-- Extract 15-25 keywords maximum
-- Include technical skills, tools, frameworks
-- Use exact casing from the JD
-- No duplicates
+  try {
+    const model = client.getGenerativeModel({ model: "gemini-2.5-flash" });
+    
+    const prompt = `Extract key technical and soft skills from this job description. Return ONLY a JSON object with a "keywords" array of 10-15 skills.
 
 Job Description:
-${jdText}`;
+${jdText}
 
-  const result = await model.generateContent(prompt);
-  const raw = result.response.text().trim();
-  const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+Response format:
+{"keywords": ["skill1", "skill2", ...]}`;
 
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    throw new Error('Gemini returned malformed JSON: ' + cleaned.slice(0, 100));
+    const result = await model.generateContent(prompt);
+    const text = result.response.text();
+    
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return { keywords: ["experience", "skills", "education"] };
+    }
+    
+    const parsed = JSON.parse(jsonMatch[0]);
+    return { keywords: parsed.keywords || [] };
+  } catch (err) {
+    console.error("JD Analysis error:", err);
+    return { keywords: [] };
   }
 }
 

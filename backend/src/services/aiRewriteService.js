@@ -1,32 +1,25 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+﻿const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-async function rewriteBullet({ bullet, keywords, role }) {
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-  const keywordList = (keywords || []).slice(0, 10).join(', ');
+const client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-  const prompt = `You are an expert resume writer specializing in ATS optimization.
+async function rewriteBullet(bullet, keywords = [], role = "") {
+  try {
+    const model = client.getGenerativeModel({ model: "gemini-1.5-flash" });
+    
+    const keywordStr = keywords.length > 0 ? `Include these keywords naturally: ${keywords.join(", ")}` : "";
+    
+    const prompt = `Rewrite this resume bullet point to be more impactful and ATS-friendly. Keep it under 20 words. ${keywordStr}
 
-Rewrite this resume bullet point for a ${role} role.
+Original: ${bullet}
 
-Rules:
-- Start with a strong action verb
-- Include 1-2 of these keywords naturally: ${keywordList}
-- Keep or add quantifiable metrics if possible
-- Keep it under 20 words
-- Return ONLY the rewritten bullet, nothing else
+Return ONLY the rewritten bullet, no explanations.`;
 
-Original bullet: "${bullet}"`;
-
-  const result = await model.generateContent(prompt);
-  return { rewritten: result.response.text().trim() };
+    const result = await model.generateContent(prompt);
+    return result.response.text().trim();
+  } catch (err) {
+    console.error("Rewrite error:", err);
+    return bullet;
+  }
 }
 
-async function rewriteAllBullets({ bullets, keywords, role }) {
-  const results = await Promise.all(
-    bullets.map(bullet => rewriteBullet({ bullet, keywords, role }))
-  );
-  return results.map(r => r.rewritten);
-}
-
-module.exports = { rewriteBullet, rewriteAllBullets };
+module.exports = { rewriteBullet };

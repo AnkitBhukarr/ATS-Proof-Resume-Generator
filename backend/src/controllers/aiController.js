@@ -1,49 +1,65 @@
-const { analyzeJD } = require('../services/jdAnalysisAgent');
-const { rewriteBullet } = require('../services/aiRewriteService');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const { buildCoverLetterPrompt } = require('../prompts/coverLetter.prompt');
+﻿const { analyzeJD } = require("../services/jdAnalysisAgent");
+const { rewriteBullet } = require("../services/aiRewriteService");
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-async function analyzeJDController(req, res, next) {
+exports.analyzeJDController = async (req, res, next) => {
   try {
     const { jdText } = req.body;
-    if (!jdText?.trim()) return res.status(400).json({ error: 'jdText is required' });
-    const analysis = await analyzeJD(jdText);
-    res.json(analysis);
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function rewriteBulletController(req, res, next) {
-  try {
-    const { bullet, keywords, role } = req.body;
-    if (!bullet?.trim()) return res.status(400).json({ error: 'bullet is required' });
-    const result = await rewriteBullet({ bullet, keywords: keywords || [], role: role || '' });
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function coverLetterController(req, res, next) {
-  try {
-    const { resume, jd, company, role } = req.body;
-    if (!company || !role) return res.status(400).json({ error: 'company and role are required' });
-
-    if (req.user.plan !== 'pro') {
-      return res.status(403).json({ error: 'Cover letter generation requires Pro plan' });
+    
+    if (!jdText || jdText.trim().length === 0) {
+      return res.status(400).json({ error: "Job description is required" });
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const prompt = buildCoverLetterPrompt({ resume, jd, company, role });
-    const result = await model.generateContent(prompt);
-
-    res.json({ coverLetter: result.response.text().trim() });
+    console.log("Analyzing JD...");
+    const result = await analyzeJD(jdText);
+    
+    res.json({
+      keywords: result.keywords || [],
+      remaining: res.locals.remaining || 9
+    });
   } catch (err) {
-    next(err);
+    console.error("JD Analysis error:", err);
+    res.status(500).json({ error: err.message || "Failed to analyze JD" });
   }
-}
+};
 
-module.exports = { analyzeJDController, rewriteBulletController, coverLetterController };
+exports.rewriteBulletController = async (req, res, next) => {
+  try {
+    const { bullet, keywords, role } = req.body;
+    
+    if (!bullet) {
+      return res.status(400).json({ error: "Bullet text is required" });
+    }
+
+    console.log("Rewriting bullet...");
+    const rewritten = await rewriteBullet(bullet, keywords, role);
+    
+    res.json({
+      rewritten: rewritten,
+      remaining: res.locals.remaining || 9
+    });
+  } catch (err) {
+    console.error("Rewrite error:", err);
+    res.status(500).json({ error: err.message || "Failed to rewrite bullet" });
+  }
+};
+
+exports.coverLetterController = async (req, res, next) => {
+  try {
+    const { resume, jd, company, role } = req.body;
+    
+    if (!company || !role) {
+      return res.status(400).json({ error: "Company and role are required" });
+    }
+
+    console.log("Generating cover letter...");
+    const letter = await rewriteBullet(`Write a cover letter for ${company} for a ${role} position`, [], role);
+    
+    res.json({
+      letter: letter,
+      remaining: res.locals.remaining || 9
+    });
+  } catch (err) {
+    console.error("Cover letter error:", err);
+    res.status(500).json({ error: err.message || "Failed to generate cover letter" });
+  }
+};

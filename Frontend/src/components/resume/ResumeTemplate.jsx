@@ -1,116 +1,44 @@
-import React from 'react';
+﻿import React from "react";
 
-export default function ResumeTemplate({ resume }) {
-  const { personal, education, experience, skills, matchedKeywords = [] } = resume;
-
-  const highlight = (text) => {
-    if (!matchedKeywords.length || !text) return text;
-    const regex = new RegExp(`(${matchedKeywords.join('|')})`, 'gi');
-    const parts = text.split(regex);
-    return parts.map((part, i) =>
-      regex.test(part)
-        ? <mark key={i} style={{ background: '#FFF3CD', padding: '0 2px', borderRadius: '2px' }}>{part}</mark>
-        : part
-    );
-  };
-
+export default function ResumeTemplate({ resume, highlightKeywords = [] }) {
   return (
-    <div style={{ fontFamily: 'Georgia, serif', color: '#1a1a1a', lineHeight: 1.5 }}>
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '24px', borderBottom: '2px solid #1a1a1a', paddingBottom: '16px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '0 0 6px', letterSpacing: '-0.5px' }}>
-          {personal.name || 'Your Name'}
-        </h1>
-        <p style={{ fontSize: '12px', color: '#555', margin: 0, fontFamily: 'Arial, sans-serif' }}>
-          {[personal.email, personal.phone, personal.location, personal.linkedin]
-            .filter(Boolean).join(' · ')}
-        </p>
+    <div style={{
+      background: "#fff",
+      padding: "32px",
+      borderRadius: "8px",
+      fontFamily: "Georgia, serif",
+      lineHeight: 1.6,
+      fontSize: "12px",
+    }}>
+      <div style={{ marginBottom: "16px", borderBottom: "2px solid #00d9ff", paddingBottom: "8px" }}>
+        <h1 style={{ margin: "0 0 4px", fontSize: "20px" }}>{resume?.personal?.name || "Your Name"}</h1>
+        <p style={{ margin: 0, color: "#666", fontSize: "11px" }}>{resume?.personal?.email || "email@example.com"}</p>
       </div>
 
-      {/* Summary */}
-      {personal.summary && (
-        <Section title="Summary">
-          <p style={{ fontSize: '13px', margin: 0, color: '#333' }}>{highlight(personal.summary)}</p>
-        </Section>
+      {resume?.personal?.summary && (
+        <div style={{ marginBottom: "12px" }}>
+          <h3 style={{ fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>SUMMARY</h3>
+          <p style={{ margin: 0, fontSize: "11px" }}>{resume.personal.summary}</p>
+        </div>
       )}
 
-      {/* Experience */}
-      {experience.length > 0 && (
-        <Section title="Experience">
-          {experience.map(exp => (
-            <div key={exp.id} style={{ marginBottom: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span style={{ fontWeight: 700, fontSize: '14px' }}>{exp.role || 'Role'}</span>
-                <span style={{ fontSize: '12px', color: '#666', fontFamily: 'Arial, sans-serif' }}>{exp.period}</span>
-              </div>
-              <div style={{ fontSize: '13px', color: '#555', marginBottom: '6px', fontStyle: 'italic' }}>
-                {exp.company}
-              </div>
-              <ul style={{ margin: '4px 0 0', paddingLeft: '16px' }}>
-                {(exp.bullets || []).filter(b => b.trim()).map((bullet, i) => (
-                  <li key={i} style={{ fontSize: '13px', marginBottom: '3px', color: '#333' }}>
-                    {highlight(bullet)}
-                  </li>
-                ))}
-              </ul>
+      {resume?.education && resume.education.length > 0 && (
+        <div style={{ marginBottom: "12px" }}>
+          <h3 style={{ fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>EDUCATION</h3>
+          {resume.education.map((edu, i) => (
+            <div key={i} style={{ fontSize: "11px", marginBottom: "6px" }}>
+              <strong>{edu.school}</strong> - {edu.degree} ({edu.year})
             </div>
           ))}
-        </Section>
+        </div>
       )}
 
-      {/* Education */}
-      {education.length > 0 && (
-        <Section title="Education">
-          {education.map(edu => (
-            <div key={edu.id} style={{ marginBottom: '10px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontWeight: 700, fontSize: '14px' }}>{edu.school || 'Institution'}</span>
-                <span style={{ fontSize: '12px', color: '#666', fontFamily: 'Arial, sans-serif' }}>{edu.year}</span>
-              </div>
-              <div style={{ fontSize: '13px', color: '#555' }}>
-                {[edu.degree, edu.field].filter(Boolean).join(', ')}
-              </div>
-            </div>
-          ))}
-        </Section>
+      {resume?.skills && resume.skills.length > 0 && (
+        <div>
+          <h3 style={{ fontSize: "12px", fontWeight: "bold", marginBottom: "4px" }}>SKILLS</h3>
+          <p style={{ margin: 0, fontSize: "11px" }}>{resume.skills.join(", ")}</p>
+        </div>
       )}
-
-      {/* Skills */}
-      {skills.length > 0 && (
-        <Section title="Skills">
-          <p style={{ fontSize: '13px', margin: 0, color: '#333', lineHeight: 1.7 }}>
-            {skills.map((skill, i) => (
-              <span key={skill}>
-                {matchedKeywords.some(k => k.toLowerCase() === skill.toLowerCase())
-                  ? <mark style={{ background: '#FFF3CD', padding: '0 2px', borderRadius: '2px' }}>{skill}</mark>
-                  : skill}
-                {i < skills.length - 1 ? ' · ' : ''}
-              </span>
-            ))}
-          </p>
-        </Section>
-      )}
-    </div>
-  );
-}
-
-function Section({ title, children }) {
-  return (
-    <div style={{ marginBottom: '20px' }}>
-      <h2 style={{
-        fontSize: '13px',
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        letterSpacing: '1.5px',
-        borderBottom: '1px solid #ccc',
-        paddingBottom: '4px',
-        marginBottom: '10px',
-        fontFamily: 'Arial, sans-serif',
-        color: '#1a1a1a',
-      }}>
-        {title}
-      </h2>
-      {children}
     </div>
   );
 }

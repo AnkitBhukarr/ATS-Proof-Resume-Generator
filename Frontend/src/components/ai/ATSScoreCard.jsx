@@ -1,81 +1,63 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
+﻿import React from "react";
+import { useSelector } from "react-redux";
 
 export default function ATSScoreCard() {
-  const { current } = useSelector(s => s.resume);
-  const { atsScore, matchedKeywords } = current;
+  const { atsScore } = useSelector(s => s.resume);
 
-  if (!atsScore) return null;
+  // Only show if score exists and is not null/undefined
+  if (!atsScore || atsScore.score === undefined || atsScore.score === null) {
+    return null;
+  }
 
-  const color = atsScore >= 75 ? '#1D9E75' : atsScore >= 50 ? '#BA7517' : '#A32D2D';
-  const label = atsScore >= 75 ? 'Strong match' : atsScore >= 50 ? 'Moderate match' : 'Low match';
+  const score = atsScore.score || 0;
+  const matched = atsScore.matched?.length || 0;
 
   return (
     <div style={{
-      background: 'var(--color-background-primary)',
-      border: '1px solid var(--color-border-secondary)',
-      borderRadius: '12px',
-      padding: '16px 20px',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '16px',
-      marginBottom: '12px',
+      background: "#fff",
+      borderRadius: "12px",
+      padding: "24px",
+      boxShadow: "0 4px 24px rgba(0, 217, 255, 0.1)",
+      marginBottom: "16px",
+      border: "1px solid #e5e7eb",
     }}>
-      {/* Score ring */}
-      <div style={{ position: 'relative', width: '56px', height: '56px', flexShrink: 0 }}>
-        <svg viewBox="0 0 56 56" width="56" height="56">
-          <circle cx="28" cy="28" r="23" fill="none" stroke="var(--color-border-tertiary)" strokeWidth="4" />
-          <circle
-            cx="28" cy="28" r="23"
-            fill="none"
-            stroke={color}
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray={`${2 * Math.PI * 23}`}
-            strokeDashoffset={`${2 * Math.PI * 23 * (1 - atsScore / 100)}`}
-            transform="rotate(-90 28 28)"
-            style={{ transition: 'stroke-dashoffset 0.6s ease' }}
-          />
-        </svg>
-        <span style={{
-          position: 'absolute', inset: 0,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '13px', fontWeight: 500,
-          color: 'var(--color-text-primary)',
-          fontFamily: 'var(--font-sans)',
-        }}>
-          {atsScore}%
-        </span>
+      <div style={{ fontSize: "12px", fontWeight: 500, color: "var(--color-text-secondary)", marginBottom: "8px" }}>
+        ATS SCORE
+      </div>
+      
+      <div style={{ 
+        fontSize: "48px", 
+        fontWeight: 700, 
+        background: "linear-gradient(135deg, #00d9ff, #c77dff)",
+        WebkitBackgroundClip: "text",
+        WebkitTextFillColor: "transparent",
+        backgroundClip: "text",
+        marginBottom: "12px",
+      }}>
+        {score}%
       </div>
 
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 500, fontSize: '14px', color, fontFamily: 'var(--font-sans)' }}>
-          {label}
-        </div>
-        <div style={{ fontSize: '12px', color: 'var(--color-text-tertiary)', fontFamily: 'var(--font-sans)', marginTop: '2px' }}>
-          {matchedKeywords.length} keyword{matchedKeywords.length !== 1 ? 's' : ''} matched
-        </div>
-        {matchedKeywords.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
-            {matchedKeywords.slice(0, 6).map(kw => (
-              <span key={kw} style={{
-                fontSize: '10px',
-                padding: '2px 7px',
-                borderRadius: '20px',
-                background: '#E1F5EE',
-                color: '#085041',
-                fontFamily: 'var(--font-sans)',
-              }}>
-                {kw}
-              </span>
-            ))}
-            {matchedKeywords.length > 6 && (
-              <span style={{ fontSize: '10px', color: 'var(--color-text-tertiary)', fontFamily: 'var(--font-sans)', padding: '2px 4px' }}>
-                +{matchedKeywords.length - 6} more
-              </span>
-            )}
-          </div>
-        )}
+      <div style={{ height: "6px", background: "#e5e7eb", borderRadius: "3px", overflow: "hidden", marginBottom: "12px" }}>
+        <div style={{
+          height: "100%",
+          width: `${score}%`,
+          background: "linear-gradient(90deg, #00d9ff, #c77dff)",
+          transition: "width 0.3s ease",
+        }}></div>
+      </div>
+
+      <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>
+        {matched} keywords matched
+      </div>
+
+      <div style={{
+        marginTop: "16px",
+        fontSize: "12px",
+        color: "var(--color-text-tertiary)",
+      }}>
+        {score >= 75 && "🎉 Excellent match!"}
+        {score >= 50 && score < 75 && "⚠️ Good match, could improve"}
+        {score < 50 && "❌ Needs improvement"}
       </div>
     </div>
   );

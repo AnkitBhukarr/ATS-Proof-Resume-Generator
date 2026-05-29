@@ -1,35 +1,31 @@
-import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  updatePersonal, addEducation, addExperience, setSkills,
-} from '../../store/resumeSlice';
-import SectionEditor from './SectionEditor';
-import MagicButton from '../ai/MagicButton';
-
-const TABS = ['Personal', 'Education', 'Experience', 'Skills', 'JD Match'];
+﻿import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { updatePersonal, setJdText } from "../../store/resumeSlice";
+import MagicButton from "../ai/MagicButton";
 
 export default function ResumeForm() {
   const dispatch = useDispatch();
-  const { current, jdText } = useSelector(s => s.resume);
-  const [activeTab, setActiveTab] = useState('Personal');
+  const resume = useSelector(s => s.resume.current);
+  const jdText = useSelector(s => s.resume.jdText);
+  const [activeTab, setActiveTab] = useState("Personal");
+  const [newSkill, setNewSkill] = useState("");
 
   return (
-    <div>
-      {/* Tab nav */}
-      <div style={{ display: 'flex', gap: '4px', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        {TABS.map(tab => (
+    <div style={{ background: "#fff", padding: "20px", borderRadius: "8px" }}>
+      <div style={{ display: "flex", gap: "10px", marginBottom: "20px", borderBottom: "1px solid #e5e7eb", paddingBottom: "10px", flexWrap: "wrap" }}>
+        {["Personal", "Education","Experience", "Skills", "JD Match"].map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              border: '1px solid var(--color-border-secondary)',
-              background: activeTab === tab ? 'var(--color-text-primary)' : 'transparent',
-              color: activeTab === tab ? 'var(--color-background-primary)' : 'var(--color-text-secondary)',
-              fontSize: '13px',
-              cursor: 'pointer',
-              fontFamily: 'var(--font-sans)',
+              padding: "8px 16px",
+              border: "none",
+              background: activeTab === tab ? "#00d9ff" : "transparent",
+              color: activeTab === tab ? "#fff" : "#666",
+              borderRadius: "6px",
+              cursor: "pointer",
+              fontWeight: 500,
+              fontSize: "12px",
             }}
           >
             {tab}
@@ -37,182 +33,98 @@ export default function ResumeForm() {
         ))}
       </div>
 
-      {activeTab === 'Personal' && (
-        <PersonalForm data={current.personal} onChange={vals => dispatch(updatePersonal(vals))} />
-      )}
-      {activeTab === 'Education' && (
-        <SectionEditor
-          section="education"
-          items={current.education}
-          onAdd={() => dispatch(addEducation({ school: '', degree: '', year: '' }))}
-        />
-      )}
-      {activeTab === 'Experience' && (
-        <SectionEditor
-          section="experience"
-          items={current.experience}
-          onAdd={() => dispatch(addExperience({ company: '', role: '', period: '' }))}
-        />
-      )}
-      {activeTab === 'Skills' && (
-        <SkillsForm
-          skills={current.skills}
-          onChange={skills => dispatch(setSkills(skills))}
-        />
-      )}
-      {activeTab === 'JD Match' && <JDMatchPanel />}
-    </div>
-  );
-}
-
-function PersonalForm({ data, onChange }) {
-  const fields = [
-    { key: 'name', label: 'Full name', placeholder: 'Jane Doe' },
-    { key: 'email', label: 'Email', placeholder: 'jane@example.com' },
-    { key: 'phone', label: 'Phone', placeholder: '+91 98765 43210' },
-    { key: 'location', label: 'Location', placeholder: 'Jaipur, Rajasthan' },
-    { key: 'linkedin', label: 'LinkedIn URL', placeholder: 'linkedin.com/in/janedoe' },
-  ];
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {fields.map(f => (
-        <label key={f.key} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-sans)' }}>
-            {f.label}
-          </span>
-          <input
-            value={data[f.key] || ''}
-            placeholder={f.placeholder}
-            onChange={e => onChange({ [f.key]: e.target.value })}
-            style={inputStyle}
-          />
-        </label>
-      ))}
-      <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-sans)' }}>
-          Professional summary
-        </span>
-        <textarea
-          value={data.summary || ''}
-          rows={4}
-          onChange={e => onChange({ summary: e.target.value })}
-          style={{ ...inputStyle, resize: 'vertical' }}
-        />
-      </label>
-    </div>
-  );
-}
-
-function SkillsForm({ skills, onChange }) {
-  const [input, setInput] = useState('');
-
-  const add = () => {
-    const trimmed = input.trim();
-    if (trimmed && !skills.includes(trimmed)) {
-      onChange([...skills, trimmed]);
-      setInput('');
-    }
-  };
-
-  return (
-    <div>
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '1rem' }}>
-        <input
-          value={input}
-          placeholder="Add a skill (e.g. React, Python...)"
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && add()}
-          style={{ ...inputStyle, flex: 1 }}
-        />
-        <button onClick={add} style={btnStyle}>Add</button>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-        {skills.map(skill => (
-          <span key={skill} style={pillStyle}>
-            {skill}
-            <button
-              onClick={() => onChange(skills.filter(s => s !== skill))}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', marginLeft: '4px', color: 'inherit' }}
-            >
-              ×
-            </button>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function JDMatchPanel() {
-  const dispatch = useDispatch();
-  const { jdText, extractedKeywords } = useSelector(s => s.resume);
-  const { setJdText } = require('../../store/resumeSlice');
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-sans)' }}>
-          Paste job description
-        </span>
-        <textarea
-          value={jdText}
-          rows={8}
-          placeholder="Paste the full job description here..."
-          onChange={e => dispatch({ type: 'resume/setJdText', payload: e.target.value })}
-          style={{ ...inputStyle, resize: 'vertical' }}
-        />
-      </label>
-      <MagicButton mode="analyze" />
-      {extractedKeywords.length > 0 && (
+      {activeTab === "Personal" && (
         <div>
-          <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginBottom: '8px' }}>
-            Extracted keywords
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            {extractedKeywords.map(kw => (
-              <span key={kw} style={{ ...pillStyle, background: '#E1F5EE', color: '#085041' }}>{kw}</span>
-            ))}
-          </div>
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Full Name</label>
+          <input type="text" placeholder="Your name" style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd" }} />
+          
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Email</label>
+          <input type="email" placeholder="your@email.com" style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd" }} />
+
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Mobile Number</label>
+          <input type="tel" placeholder="+91 9876543210" style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd" }} />
+
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Location</label>
+          <input type="text" placeholder="City, State" style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd" }} />
+
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Professional Summary</label>
+          <textarea placeholder="Your professional background..." style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd", minHeight: "80px" }} />
         </div>
       )}
+
+      {activeTab === "Education" && (
+        <div>
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>School/University</label>
+          <input type="text" placeholder="e.g., NIT Hamirpur" style={{ width: "100%", padding: "8px", marginBottom: "8px", borderRadius: "4px", border: "1px solid #ddd" }} />
+          
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Degree</label>
+          <input type="text" placeholder="e.g., B.Tech in Computer Science" style={{ width: "100%", padding: "8px", marginBottom: "8px", borderRadius: "4px", border: "1px solid #ddd" }} />
+          
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Year</label>
+          <input type="text" placeholder="2024-2028" style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd" }} />
+          
+          <button style={{ width: "100%", padding: "8px", borderRadius: "4px", border: "none", background: "#00d9ff", color: "#fff", cursor: "pointer", fontWeight: "bold" }}>
+            + Add Education
+          </button>
+        </div>
+      )}
+
+      {activeTab === "Experience" && (
+        <div>
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Job Title</label>
+          <input type="text" placeholder="e.g., Data Engineer" style={{ width: "100%", padding: "8px", marginBottom: "8px", borderRadius: "4px", border: "1px solid #ddd" }} />
+          
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Company</label>
+          <input type="text" placeholder="e.g., Google" style={{ width: "100%", padding: "8px", marginBottom: "8px", borderRadius: "4px", border: "1px solid #ddd" }} />
+          
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Bullet Point</label>
+          <textarea placeholder="Describe your achievement..." style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd", minHeight: "60px" }} />
+          
+          <button style={{ width: "100%", padding: "8px", borderRadius: "4px", border: "none", background: "#00d9ff", color: "#fff", cursor: "pointer", fontWeight: "bold" }}>
+            + Add Experience
+          </button>
+        </div>
+      )}
+
+      {activeTab === "Skills" && (
+        <div>
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Add Skill</label>
+          <input
+            type="text"
+            placeholder="e.g., Python"
+            value={newSkill}
+            onChange={(e) => setNewSkill(e.target.value)}
+            style={{ width: "100%", padding: "8px", marginBottom: "8px", borderRadius: "4px", border: "1px solid #ddd" }}
+          />
+
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Proficiency Level</label>
+          <select style={{ width: "100%", padding: "8px", marginBottom: "12px", borderRadius: "4px", border: "1px solid #ddd" }}>
+            <option>Expert</option>
+            <option>Advanced</option>
+            <option>Intermediate</option>
+            <option>Beginner</option>
+          </select>
+          
+          <button style={{ width: "100%", padding: "8px", borderRadius: "4px", border: "none", background: "#00d9ff", color: "#fff", cursor: "pointer", fontWeight: "bold" }}>
+            + Add Skill
+          </button>
+        </div>
+      )}
+
+      {activeTab === "JD Match" && (
+        <div>
+          <label style={{ fontSize: "12px", fontWeight: "bold", color: "#666" }}>Paste Job Description</label>
+          <textarea
+            placeholder="Paste job description here..."
+            value={jdText}
+            onChange={(e) => dispatch(setJdText(e.target.value))}
+            style={{ width: "100%", padding: "10px", minHeight: "150px", borderRadius: "4px", border: "1px solid #ddd", marginBottom: "12px", fontSize: "12px" }}
+          />
+          <MagicButton mode="analyze" />
+        </div>
+      )}
+
+      <p style={{ fontSize: "11px", color: "#999", marginTop: "16px" }}>💡 Tip: Complete all sections for best results</p>
     </div>
   );
 }
-
-const inputStyle = {
-  padding: '8px 12px',
-  borderRadius: '8px',
-  border: '1px solid var(--color-border-secondary)',
-  background: 'var(--color-background-primary)',
-  color: 'var(--color-text-primary)',
-  fontSize: '14px',
-  fontFamily: 'var(--font-sans)',
-  outline: 'none',
-  width: '100%',
-  boxSizing: 'border-box',
-};
-
-const btnStyle = {
-  padding: '8px 16px',
-  borderRadius: '8px',
-  border: 'none',
-  background: 'var(--color-text-primary)',
-  color: 'var(--color-background-primary)',
-  fontSize: '13px',
-  cursor: 'pointer',
-  fontFamily: 'var(--font-sans)',
-  whiteSpace: 'nowrap',
-};
-
-const pillStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  padding: '4px 10px',
-  borderRadius: '20px',
-  background: 'var(--color-background-secondary)',
-  border: '1px solid var(--color-border-tertiary)',
-  fontSize: '12px',
-  color: 'var(--color-text-secondary)',
-  fontFamily: 'var(--font-sans)',
-};

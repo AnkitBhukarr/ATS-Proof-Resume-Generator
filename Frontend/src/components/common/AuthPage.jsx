@@ -1,24 +1,24 @@
-import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { useNavigate, Link } from 'react-router-dom';
-import { setUser } from '../../store/userSlice';
-import { loginUser, registerUser } from '../../services/api';
+﻿import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate, Link } from "react-router-dom";
+import { setUser } from "../../store/userSlice";
+import { loginUser, registerUser } from "../../services/api";
 
 export default function AuthPage({ mode }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isLogin = mode === 'login';
+  const isLogin = mode === "login";
 
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }));
 
   const handleSubmit = async () => {
-    setError('');
+    setError("");
     if (!form.email || !form.password || (!isLogin && !form.name)) {
-      return setError('Please fill in all fields.');
+      return setError("Please fill in all fields.");
     }
     setLoading(true);
     try {
@@ -26,40 +26,38 @@ export default function AuthPage({ mode }) {
         ? await loginUser(form.email, form.password)
         : await registerUser(form.name, form.email, form.password);
 
-      // Persist session
-      localStorage.setItem('cf_session', JSON.stringify(data));
+      localStorage.setItem("cf_session", JSON.stringify(data));
       dispatch(setUser(data));
-      navigate('/builder');
+      navigate("/builder");
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleSubmit();
+    if (e.key === "Enter") handleSubmit();
   };
 
   return (
     <div style={pageStyle}>
       <div style={cardStyle}>
-        {/* Logo */}
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <h1 style={logoStyle}>CareerForge Pro</h1>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-tertiary)', marginTop: '4px' }}>
-            {isLogin ? 'Sign in to your account' : 'Create your free account'}
+        <div style={{ textAlign: "center", marginBottom: "32px" }}>
+          <div style={{ ...logoStyle, marginBottom: "16px" }}>CF</div>
+          <h1 style={titleStyle}>CareerForge Pro</h1>
+          <p style={subtitleStyle}>
+            {isLogin ? "Welcome back" : "Build your ATS-proof resume"}
           </p>
         </div>
 
-        {/* Fields */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {!isLogin && (
             <Field
               label="Full name"
               type="text"
               value={form.name}
-              onChange={set('name')}
+              onChange={set("name")}
               placeholder="Jane Doe"
               onKeyDown={handleKeyDown}
             />
@@ -68,7 +66,7 @@ export default function AuthPage({ mode }) {
             label="Email"
             type="email"
             value={form.email}
-            onChange={set('email')}
+            onChange={set("email")}
             placeholder="jane@example.com"
             onKeyDown={handleKeyDown}
           />
@@ -76,36 +74,26 @@ export default function AuthPage({ mode }) {
             label="Password"
             type="password"
             value={form.password}
-            onChange={set('password')}
+            onChange={set("password")}
             placeholder="••••••••"
             onKeyDown={handleKeyDown}
           />
         </div>
 
-        {/* Error */}
-        {error && (
-          <div style={errorStyle}>{error}</div>
-        )}
+        {error && (<div style={errorStyle}>{error}</div>)}
 
-        {/* Submit */}
         <button onClick={handleSubmit} disabled={loading} style={submitBtnStyle}>
-          {loading ? 'Please wait...' : isLogin ? 'Sign in' : 'Create account'}
+          {loading ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
         </button>
 
-        {/* Toggle */}
-        <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '16px' }}>
-          {isLogin ? "Don't have an account? " : 'Already have an account? '}
-          <Link to={isLogin ? '/register' : '/login'} style={{ color: 'var(--color-accent)', fontWeight: 500 }}>
-            {isLogin ? 'Sign up free' : 'Sign in'}
+        <p style={toggleStyle}>
+          {isLogin ? "Don't have an account? " : "Already have an account? "}
+          <Link to={isLogin ? "/register" : "/login"} style={linkStyle}>
+            {isLogin ? "Sign up" : "Sign in"}
           </Link>
         </p>
 
-        {/* Free plan note */}
-        {!isLogin && (
-          <p style={{ textAlign: 'center', fontSize: '11px', color: 'var(--color-text-tertiary)', marginTop: '12px' }}>
-            Free plan includes 1 resume + full ATS scoring. No credit card required.
-          </p>
-        )}
+        {!isLogin && (<p style={noteStyle}>By signing up, you agree to our Terms and Privacy Policy</p>)}
       </div>
     </div>
   );
@@ -113,10 +101,8 @@ export default function AuthPage({ mode }) {
 
 function Field({ label, type, value, onChange, placeholder, onKeyDown }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-      <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-sans)', fontWeight: 500 }}>
-        {label}
-      </span>
+    <label style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+      <span style={labelStyle}>{label}</span>
       <input
         type={type}
         value={value}
@@ -129,66 +115,15 @@ function Field({ label, type, value, onChange, placeholder, onKeyDown }) {
   );
 }
 
-const pageStyle = {
-  minHeight: 'calc(100vh - 56px)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  background: 'var(--color-background-secondary)',
-  padding: '2rem',
-};
-
-const cardStyle = {
-  width: '100%',
-  maxWidth: '400px',
-  background: 'var(--color-background-primary)',
-  borderRadius: '16px',
-  padding: '36px 32px',
-  border: '1px solid var(--color-border-tertiary)',
-  boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
-};
-
-const logoStyle = {
-  fontSize: '22px',
-  fontWeight: 700,
-  fontFamily: 'var(--font-sans)',
-  color: 'var(--color-text-primary)',
-  letterSpacing: '-0.5px',
-};
-
-const inputStyle = {
-  padding: '9px 12px',
-  borderRadius: '9px',
-  border: '1px solid var(--color-border-secondary)',
-  background: 'var(--color-background-secondary)',
-  color: 'var(--color-text-primary)',
-  fontSize: '14px',
-  fontFamily: 'var(--font-sans)',
-  outline: 'none',
-  width: '100%',
-  transition: 'border-color 0.15s',
-};
-
-const submitBtnStyle = {
-  marginTop: '20px',
-  width: '100%',
-  padding: '11px',
-  borderRadius: '10px',
-  border: 'none',
-  background: 'var(--color-text-primary)',
-  color: 'var(--color-background-primary)',
-  fontSize: '14px',
-  fontWeight: 500,
-  cursor: 'pointer',
-  fontFamily: 'var(--font-sans)',
-};
-
-const errorStyle = {
-  marginTop: '12px',
-  padding: '10px 14px',
-  borderRadius: '8px',
-  background: '#FAECE7',
-  color: '#993C1D',
-  fontSize: '13px',
-  fontFamily: 'var(--font-sans)',
-};
+const pageStyle = { minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #f8f9fa 0%, #f0f3f7 50%, rgba(0, 217, 255, 0.1) 100%)", padding: "2rem" };
+const cardStyle = { width: "100%", maxWidth: "420px", background: "#fff", borderRadius: "16px", padding: "48px 40px", boxShadow: "0 20px 60px rgba(0, 0, 0, 0.08)", border: "1px solid #e5e7eb" };
+const logoStyle = { width: "56px", height: "56px", borderRadius: "50%", background: "linear-gradient(135deg, #00d9ff, #c77dff)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: "24px", margin: "0 auto" };
+const titleStyle = { fontSize: "26px", fontWeight: 700, color: "var(--color-text-primary)", marginBottom: "4px" };
+const subtitleStyle = { fontSize: "14px", color: "var(--color-text-secondary)" };
+const labelStyle = { fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" };
+const inputStyle = { padding: "11px 14px", borderRadius: "10px", border: "1px solid #e5e7eb", background: "#f8f9fa", color: "var(--color-text-primary)", fontSize: "14px", fontFamily: "var(--font-sans)", outline: "none", width: "100%", transition: "border-color 0.2s" };
+const submitBtnStyle = { marginTop: "24px", width: "100%", padding: "12px", borderRadius: "10px", border: "none", background: "linear-gradient(135deg, #00d9ff, #c77dff)", color: "#fff", fontSize: "15px", fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)" };
+const toggleStyle = { textAlign: "center", fontSize: "14px", color: "var(--color-text-secondary)", marginTop: "20px" };
+const linkStyle = { color: "#00d9ff", fontWeight: 600, textDecoration: "none" };
+const errorStyle = { marginTop: "16px", padding: "12px 16px", borderRadius: "10px", background: "#fee", color: "#c33", fontSize: "13px", fontFamily: "var(--font-sans)", border: "1px solid #fcc" };
+const noteStyle = { textAlign: "center", fontSize: "12px", color: "var(--color-text-tertiary)", marginTop: "16px" };

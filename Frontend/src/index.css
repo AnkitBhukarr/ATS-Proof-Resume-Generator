@@ -1,42 +1,29 @@
-/* ── Reset ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+﻿*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── CSS Variables (light mode) ── */
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
 
-  --color-text-primary:     #0f0f0f;
-  --color-text-secondary:   #555;
+  --color-text-primary:     #1a1a2e;
+  --color-text-secondary:   #666;
   --color-text-tertiary:    #999;
+  --color-text-light:       #f0f0f0;
 
   --color-background-primary:   #ffffff;
-  --color-background-secondary: #f5f5f5;
-  --color-background-tertiary:  #ebebeb;
+  --color-background-secondary: #f8f9fa;
+  --color-background-tertiary:  #f0f3f7;
 
-  --color-border-primary:   #ccc;
-  --color-border-secondary: #ddd;
-  --color-border-tertiary:  #eee;
+  --color-border-primary:   #ddd;
+  --color-border-secondary: #e5e7eb;
+  --color-border-tertiary:  #f0f0f0;
 
-  --color-accent:           #7F77DD;
-  --color-accent-dark:      #534AB7;
-}
-
-/* ── Dark mode ── */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text-primary:     #f0f0f0;
-    --color-text-secondary:   #aaa;
-    --color-text-tertiary:    #666;
-
-    --color-background-primary:   #111;
-    --color-background-secondary: #1a1a1a;
-    --color-background-tertiary:  #222;
-
-    --color-border-primary:   #444;
-    --color-border-secondary: #333;
-    --color-border-tertiary:  #2a2a2a;
-  }
+  --color-gradient-start:   #00d9ff;
+  --color-gradient-end:     #c77dff;
+  --color-accent:           #00d9ff;
+  --color-accent-dark:      #0099cc;
+  --color-success:          #2ecc71;
+  --color-warning:          #f39c12;
+  --color-danger:           #e74c3c;
 }
 
 body {
@@ -46,21 +33,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--color-border-primary); border-radius: 3px; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--color-gradient-start); border-radius: 4px; }
 
-/* ── Focus ring ── */
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-gradient-start); outline-offset: 2px; }
 
-/* ── Links ── */
-a { color: var(--color-accent); text-decoration: none; }
+a { color: var(--color-gradient-start); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* ── Utility ── */
-.sr-only {
-  position: absolute; width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
-}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+
+.gradient-bg { background: linear-gradient(135deg, var(--color-gradient-start) 0%, var(--color-gradient-end) 100%); }
+
+.gradient-text { background: linear-gradient(135deg, var(--color-gradient-start) 0%, var(--color-gradient-end) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }

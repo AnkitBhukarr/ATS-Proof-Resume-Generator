@@ -1,0 +1,25 @@
+{
+  "name": "ats-proof-resume-generator",
+  "version": "1.0.0",
+  "description": "ATS-Proof Resume Generator - Full Stack Application",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm start --prefix Frontend\"",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm start --prefix Frontend",
+    "build": "npm run build --prefix Frontend",
+    "start:backend": "npm start --prefix backend",
+    "install:all": "npm install && npm install --prefix Frontend && npm install --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  },
+  "keywords": [
+    "ATS",
+    "Resume",
+    "Generator",
+    "Job Application"
+  ],
+  "author": "",
+  "license": "ISC"
+}
